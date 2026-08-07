@@ -1,16 +1,17 @@
 <template>
   <div class="task-column">
     <h3 :class="`title-${statusTitle.toLowerCase()}`">{{ statusTitle }}</h3>
-    <el-button type="primary">Add Task</el-button>
+    <el-button type="primary" class="add-btn">Add Task</el-button>
 
-    <div v-for="item in task" :key="item.id">
-        {{item.taskName}}
-    </div>
+    <TaskCardVue v-for="item in task" :key="item.id"
+    :taskItem="item"/>
   </div>
 </template>
 
 <script setup>
+import TaskCardVue from "./TaskCard.vue";
 const props = defineProps(["task", "statusTitle"]);
+
 </script>
 
 <style scoped>
@@ -31,5 +32,10 @@ const props = defineProps(["task", "statusTitle"]);
 }
 .title-in-progress {
   color: rgb(255, 242, 0);
+}
+
+.add-btn{
+  margin: 15px 0px;
+  width: 100%;
 }
 </style>
