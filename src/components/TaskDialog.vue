@@ -1,0 +1,177 @@
+<template>
+  <div>
+    <el-dialog
+      v-model="model"
+      title="Create New Task"
+      width="500"
+      :before-close="handleClose"
+    >
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        label-position="top"
+        class="task-form"
+      >
+        <el-form-item label="Task Name" prop="taskName">
+          <el-input
+            v-model="form.taskName"
+            placeholder="e.g. Design Wireframes"
+          />
+        </el-form-item>
+
+        <el-form-item label="Description" prop="description">
+          <el-input
+            v-model="form.description"
+            type="textarea"
+            :rows="3"
+            placeholder="Brief details about the task..."
+          />
+        </el-form-item>
+
+        <el-row :gutter="15">
+          <el-col :span="12">
+            <el-form-item label="Due Date" prop="date">
+              <el-date-picker
+                v-model="form.date"
+                type="date"
+                placeholder="Select date"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                style="width: 100%"
+              />
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="12">
+            <el-form-item label="Priority" prop="priority">
+              <el-select
+                v-model="form.priority"
+                placeholder="Select"
+                style="width: 100%"
+              >
+                <el-option label="High" value="High" />
+                <el-option label="Medium" value="Medium" />
+                <el-option label="Low" value="Low" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="model = false">Cancel</el-button>
+          <el-button type="primary" @click="submitForm">Save Task</el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+<script setup>
+import { reactive, ref } from "vue";
+import { ElMessageBox } from "element-plus";
+
+const model = defineModel();
+const emit = defineEmits(["save"]);
+const props = defineProps(["defaultStatus"]);
+
+const formRef = ref(null);
+
+const form = reactive({
+  taskName: "",
+  description: "",
+  date: "",
+  priority: "Medium",
+});
+
+const rules = reactive({
+  taskName: [
+    { required: true, message: "Please enter task name", trigger: "blur" },
+  ],
+  description: [
+    { required: true, message: "Please enter description", trigger: "blur" },
+  ],
+  date: [{ required: true, message: "Please select date", trigger: "change" }],
+  priority: [
+    { required: true, message: "Please select priority", trigger: "change" },
+  ],
+});
+
+const resetForm = () => {
+  if (formRef.value) {
+    formRef.value.resetFields();
+  }
+};
+const closeModal = () => {
+  model.value = false;
+  resetForm();
+};
+
+const submitForm = async () => {
+  if (!formRef.value) return;
+
+  await formRef.value.validate((valid) => {
+    if (valid) {
+      emit("save", {
+        ...form,
+        status: props.defaultStatus,
+      });
+      closeModal();
+    }
+  });
+};
+
+const handleClose = (done) => {
+  ElMessageBox.confirm("Are you sure to close this dialog?")
+    .then(() => {
+      resetForm();
+      done();
+    })
+    .catch(() => {
+      // catch error
+    });
+};
+</script>
+
+<style scoped>
+:deep(.el-dialog) {
+  background-color: #222222 !important;
+  border: 1px solid #333333;
+  border-radius: 10px;
+}
+
+:deep(.el-dialog__title) {
+  color: #ffffff !important;
+  font-size: 1.1rem;
+}
+
+:deep(.el-form-item__label) {
+  color: #a0a0a0 !important;
+}
+
+:deep(.el-input__wrapper),
+:deep(.el-textarea__inner),
+:deep(.el-select__wrapper){
+  background-color: #181818 !important;
+  border: 1px solid #333333 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+}
+:deep(.el-select__placeholder){
+  color: #a8abb2;
+
+}
+
+:deep(.el-input__wrapper.is-focus),
+:deep(.el-textarea__inner:focus) {
+  border-color: #409eff !important;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+</style>

@@ -9,7 +9,7 @@
 
       <div class="card-footer">
         <el-tag size="small" effect="plain" class="date-tag">
-          <i class="el-icon-date"></i> {{ taskItem.date }}
+         {{ taskItem.date }}
         </el-tag>
 
         <el-tag

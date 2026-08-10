@@ -1,16 +1,23 @@
 <template>
   <div class="task-column">
     <h3 :class="`title-${statusTitle.toLowerCase()}`">{{ statusTitle }}</h3>
-    <el-button type="primary" class="add-btn">Add Task</el-button>
+    <el-button type="primary" class="add-btn" @click="dialogVisible"
+      >Add Task</el-button
+    >
 
-    <TaskCardVue v-for="item in task" :key="item.id"
-    :taskItem="item"/>
+    <TaskCardVue v-for="item in task" :key="item.id" :taskItem="item" />
   </div>
 </template>
 
 <script setup>
 import TaskCardVue from "./TaskCard.vue";
 const props = defineProps(["task", "statusTitle"]);
+
+const emit = defineEmits(['handleOpenModal'])
+
+const dialogVisible = () => {
+  emit('handleOpenModal', props.statusTitle)
+};
 
 </script>
 
@@ -20,8 +27,8 @@ const props = defineProps(["task", "statusTitle"]);
   padding: 10px;
   border-radius: 10px;
 }
-.task-column h3{
-    text-align: center;
+.task-column h3 {
+  text-align: center;
 }
 .title-done {
   color: rgb(14, 228, 14);
@@ -34,7 +41,7 @@ const props = defineProps(["task", "statusTitle"]);
   color: rgb(255, 242, 0);
 }
 
-.add-btn{
+.add-btn {
   margin: 15px 0px;
   width: 100%;
 }

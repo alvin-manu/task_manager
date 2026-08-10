@@ -9,15 +9,28 @@
         <TaskColumnVue
           :task="tasks.filter((t) => t.status === status)"
           :statusTitle="status"
+          @handleOpenModal="openModal"
         />
       </el-col>
     </el-row>
+
+    <TaskDialog v-model="dialogVisible" @save="createTask" :default-status="selectedStatusForNewTask"/>
   </div>
 </template>
 
 <script setup>
 import TaskColumnVue from "./components/TaskColumn.vue";
+import TaskDialog from "./components/TaskDialog.vue";
+
 import { ref } from "vue";
+
+const dialogVisible = ref(false);
+const selectedStatusForNewTask = ref('Not-started');
+
+const openModal = (status) => {
+  selectedStatusForNewTask.value = status;
+  dialogVisible.value = true;
+};
 
 const tasks = ref([
   {
@@ -53,6 +66,13 @@ const tasks = ref([
     status: "In-progress",
   },
 ]);
+
+const createTask = (newTask) => {
+  tasks.value.push({
+    id: Date.now(),
+    ...newTask,
+  });
+};
 </script>
 
 <style scoped></style>
