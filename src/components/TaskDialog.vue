@@ -16,7 +16,7 @@
         <el-form-item label="Task Name" prop="taskName">
           <el-input
             v-model="form.taskName"
-            placeholder="e.g. Design Wireframes"
+            placeholder="e.g. Learn Vue"
           />
         </el-form-item>
 
@@ -61,7 +61,7 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="model = false">Cancel</el-button>
+          <el-button @click="closeModal">Cancel</el-button>
           <el-button type="primary" @click="submitForm">Save Task</el-button>
         </div>
       </template>
@@ -140,6 +140,10 @@ const handleClose = (done) => {
   border: 1px solid #333333;
   border-radius: 10px;
 }
+:deep(.el-input__inner) {
+  color: #ffffff !important;
+}
+
 
 :deep(.el-dialog__title) {
   color: #ffffff !important;
@@ -147,7 +151,7 @@ const handleClose = (done) => {
 }
 
 :deep(.el-form-item__label) {
-  color: #a0a0a0 !important;
+  color: #fcfcfc !important;
 }
 
 :deep(.el-input__wrapper),
@@ -159,7 +163,7 @@ const handleClose = (done) => {
   color: #ffffff !important;
 }
 :deep(.el-select__placeholder){
-  color: #a8abb2;
+  color: #ffffff;
 
 }
 
