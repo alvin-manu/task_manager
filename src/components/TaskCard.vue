@@ -9,32 +9,70 @@
 
       <div class="card-footer">
         <el-tag size="small" effect="plain" class="date-tag">
-         {{ taskItem.date }}
+          {{ taskItem.date }}
         </el-tag>
+        <div class="footer-right">
+          <el-icon
+            class="delete-icon"
+            @click="confirmDelete"
+          >
+            <Delete />
+          </el-icon>
 
-        <el-tag
-          size="small"
-          effect="dark"
-          :type="getPriorityType(taskItem.priority)"
-          class="priority-tag"
-        >
-          {{ taskItem.priority }}
-        </el-tag>
+          <el-tag
+            size="small"
+            effect="dark"
+            :type="getPriorityType(taskItem.priority)"
+            class="priority-tag"
+          >
+            {{ taskItem.priority }}
+          </el-tag>
+        </div>
       </div>
     </el-card>
   </div>
 </template>
 
 <script setup>
+import { Delete } from "@element-plus/icons-vue";
+import { ElMessageBox, ElMessage } from 'element-plus';
 const props = defineProps(["taskItem"]);
+const emit = defineEmits(['delete']);
 
 const getPriorityType = (priority) => {
   switch (priority?.toLowerCase()) {
-    case 'high': return 'danger';  
-    case 'medium': return 'warning'; 
-    case 'low': return 'success';  
-    default: return 'info';
+    case "high":
+      return "danger";
+    case "medium":
+      return "warning";
+    case "low":
+      return "success";
+    default:
+      return "info";
   }
+};
+
+const confirmDelete = () => {
+  ElMessageBox.confirm(
+    'Are you sure you want to delete this task?',
+    'Warning',
+    {
+      confirmButtonText: 'Delete',
+      cancelButtonText: 'Cancel',
+      type: 'warning',
+    }
+  )
+    .then(() => {
+      // Emit delete event to parent
+      emit('delete', props.taskItem.id);
+      ElMessage({
+        type: 'success',
+        message: 'Task deleted successfully',
+      });
+    })
+    .catch(() => {
+      // User cancelled deletion
+    });
 };
 </script>
 
@@ -44,12 +82,15 @@ const getPriorityType = (priority) => {
 }
 
 .task-card {
-  background-color: #242424 ;
-  border: 1px solid #333333 ;
-  border-radius: 10px ;
+  background-color: #242424;
+  border: 1px solid #333333;
+  border-radius: 10px;
   color: #e0e0e0;
   margin-bottom: 14px;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
@@ -76,12 +117,13 @@ const getPriorityType = (priority) => {
   font-size: 0.875rem;
 }
 
-.card-footer {
+.card-footer, .footer-right {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-top: 10px;
   border-top: 1px solid #2e2e2e;
+  gap: 15px;
 }
 
 .date-tag {
@@ -96,5 +138,8 @@ const getPriorityType = (priority) => {
   letter-spacing: 0.5px;
   text-transform: capitalize;
   border-radius: 6px;
+}
+.delete-icon{
+  cursor: pointer;
 }
 </style>

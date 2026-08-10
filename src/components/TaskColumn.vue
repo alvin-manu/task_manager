@@ -5,7 +5,12 @@
       >Add Task</el-button
     >
 
-    <TaskCardVue v-for="item in task" :key="item.id" :taskItem="item" />
+    <TaskCardVue
+      v-for="item in task"
+      :key="item.id"
+      :taskItem="item"
+      @delete="handleDelete"
+    />
   </div>
 </template>
 
@@ -13,12 +18,15 @@
 import TaskCardVue from "./TaskCard.vue";
 const props = defineProps(["task", "statusTitle"]);
 
-const emit = defineEmits(['handleOpenModal'])
+const emit = defineEmits(["handleOpenModal", "deleteTask"]);
 
 const dialogVisible = () => {
-  emit('handleOpenModal', props.statusTitle)
+  emit("handleOpenModal", props.statusTitle);
 };
 
+const handleDelete = (id) => {
+  emit("deleteTask", id);
+};
 </script>
 
 <style scoped>

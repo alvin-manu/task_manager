@@ -10,11 +10,16 @@
           :task="tasks.filter((t) => t.status === status)"
           :statusTitle="status"
           @handleOpenModal="openModal"
+          @deleteTask="removeTask"
         />
       </el-col>
     </el-row>
 
-    <TaskDialog v-model="dialogVisible" @save="createTask" :default-status="selectedStatusForNewTask"/>
+    <TaskDialog
+      v-model="dialogVisible"
+      @save="createTask"
+      :default-status="selectedStatusForNewTask"
+    />
   </div>
 </template>
 
@@ -25,11 +30,15 @@ import TaskDialog from "./components/TaskDialog.vue";
 import { ref } from "vue";
 
 const dialogVisible = ref(false);
-const selectedStatusForNewTask = ref('Not-started');
+const selectedStatusForNewTask = ref("Not-started");
 
 const openModal = (status) => {
   selectedStatusForNewTask.value = status;
   dialogVisible.value = true;
+};
+
+const removeTask = (taskId) => {
+  tasks.value = tasks.value.filter(task => task.id !== taskId);
 };
 
 const tasks = ref([
