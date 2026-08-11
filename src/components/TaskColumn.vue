@@ -1,6 +1,6 @@
 <template>
   <div class="task-column">
-    <h3>{{ statusTitle }}</h3>
+    <h3>{{ statusContainer.statusName }}</h3>
     <el-button type="primary" class="add-btn" @click="dialogVisible"
       >Add Task</el-button
     >
@@ -16,12 +16,12 @@
 
 <script setup>
 import TaskCardVue from "./TaskCard.vue";
-const props = defineProps(["task", "statusTitle"]);
+const props = defineProps(["task", "statusContainer"]);
 
 const emit = defineEmits(["handleOpenModal", "deleteTask"]);
 
 const dialogVisible = () => {
-  emit("handleOpenModal", props.task.statusId);
+  emit("handleOpenModal", props.statusContainer.id);
 };
 
 const handleDelete = (id) => {

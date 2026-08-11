@@ -36,7 +36,7 @@
       >
         <TaskColumnVue
           :task="tasks.filter((t) => t.statusId === container.id)"
-          :statusTitle="container.statusName"
+          :statusContainer="container"
           @handleOpenModal="openModal"
           @deleteTask="removeTask"
         />

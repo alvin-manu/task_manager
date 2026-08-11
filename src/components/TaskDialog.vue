@@ -36,8 +36,8 @@
                 v-model="form.date"
                 type="date"
                 placeholder="Select date"
-                format="YYYY-MM-DD"
-                value-format="YYYY-MM-DD"
+                format="DD-MM-YYYY"
+                value-format="DD-MM-YYYY"
                 style="width: 100%"
               />
             </el-form-item>
@@ -115,7 +115,7 @@ const submitForm = async () => {
     if (valid) {
       emit("save", {
         ...form,
-        status: props.defaultStatus,
+        statusId: props.defaultStatus,
       });
       closeModal();
     }
