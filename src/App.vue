@@ -48,6 +48,7 @@
       @save="createTask"
       :default-status="selectedStatusForNewTask"
       :task-to-edit="selectedTaskToEdit"
+      :status-to-select='status'
     />
   </div>
 </template>
@@ -60,7 +61,7 @@ import { Plus } from "@element-plus/icons-vue";
 import { reactive, ref } from "vue";
 
 const dialogVisible = ref(false);
-const selectedStatusForNewTask = ref("Not-started");
+const selectedStatusForNewTask = ref(1);
 const selectedTaskToEdit = ref(null);
 
 const formInline = reactive({
@@ -143,6 +144,7 @@ const createTask = (formData) => {
       };
     }
   } else {
+    console.log(formData)
     tasks.value.push({
       id: Date.now(),
       ...formData,

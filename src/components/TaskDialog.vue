@@ -54,6 +54,24 @@
             </el-form-item>
           </el-col>
         </el-row>
+
+        <el-form-item
+          label="Current Status"
+          v-if="isEditMode"
+        >
+          <el-select
+            v-model="form.statusId"
+            placeholder="Select"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="status in statusToSelect"
+              :key="status.id"
+              :label="status.statusName"
+              :value="status.id"
+            />
+          </el-select>
+        </el-form-item>
       </el-form>
 
       <template #footer>
@@ -71,7 +89,7 @@ import { ElMessageBox } from "element-plus";
 
 const model = defineModel();
 const emit = defineEmits(["save"]);
-const props = defineProps(["defaultStatus", "taskToEdit"]);
+const props = defineProps(["defaultStatus", "taskToEdit", "statusToSelect"]);
 
 const isEditMode = computed(() => !!props.taskToEdit);
 
@@ -82,6 +100,7 @@ const form = reactive({
   description: "",
   date: "",
   priority: "Medium",
+  statusId: "",
 });
 
 const rules = reactive({
@@ -102,6 +121,7 @@ const resetForm = () => {
   form.description = "";
   form.date = "";
   form.priority = "Medium";
+  form.statusId = "";
 
   if (formRef.value) {
     formRef.value.clearValidate();
@@ -119,7 +139,6 @@ const submitForm = async () => {
     if (valid) {
       emit("save", {
         ...form,
-        statusId: props.defaultStatus,
       });
       closeModal();
     }
@@ -138,21 +157,21 @@ const handleClose = (done) => {
 };
 
 watch(
-  () => props.taskToEdit,
-  (newTask) => {
+  () => [props.taskToEdit, props.defaultStatus],
+  ([newTask, newDefaultStatus]) => {
     if (newTask) {
-      console.log(newTask);
       form.taskName = newTask.taskName || "";
       form.description = newTask.description || "";
       form.date = newTask.date || "";
       form.priority = newTask.priority || "Medium";
+      form.statusId = newTask.statusId;
     } else {
       resetForm();
+      form.statusId = newDefaultStatus || "";
     }
   },
   { immediate: true },
 );
-
 </script>
 
 <style scoped>
