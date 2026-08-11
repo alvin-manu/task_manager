@@ -1,6 +1,6 @@
 <template>
   <div class="task-column">
-    <h3 :class="`title-${statusTitle.toLowerCase()}`">{{ statusTitle }}</h3>
+    <h3>{{ statusTitle }}</h3>
     <el-button type="primary" class="add-btn" @click="dialogVisible"
       >Add Task</el-button
     >
@@ -21,7 +21,7 @@ const props = defineProps(["task", "statusTitle"]);
 const emit = defineEmits(["handleOpenModal", "deleteTask"]);
 
 const dialogVisible = () => {
-  emit("handleOpenModal", props.statusTitle);
+  emit("handleOpenModal", props.task.statusId);
 };
 
 const handleDelete = (id) => {
@@ -37,16 +37,8 @@ const handleDelete = (id) => {
 }
 .task-column h3 {
   text-align: center;
-}
-.title-done {
-  color: rgb(14, 228, 14);
-}
-
-.title-not-started {
-  color: red;
-}
-.title-in-progress {
-  color: rgb(255, 242, 0);
+  color: rgb(23, 228, 255);
+  text-transform: capitalize;
 }
 
 .add-btn {

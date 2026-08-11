@@ -12,7 +12,6 @@
             v-model="formInline.status"
             placeholder="e.g. Code Review, QA, Testing..."
             clearable
-            @keyup.enter="onSubmit"
           />
         </el-form-item>
 
@@ -29,20 +28,20 @@
       </el-form>
     </div>
 
-    <el-row :gutter="20">
-      <el-col
-        :span="8"
-        v-for="status in ['Not-started', 'In-progress', 'Done']"
-        :key="status"
+    <div class="status-container">
+      <div
+        v-for="container in status"
+        :key="container.id"
+        class="container-wrapper"
       >
         <TaskColumnVue
-          :task="tasks.filter((t) => t.status === status)"
-          :statusTitle="status"
+          :task="tasks.filter((t) => t.statusId === container.id)"
+          :statusTitle="container.statusName"
           @handleOpenModal="openModal"
           @deleteTask="removeTask"
         />
-      </el-col>
-    </el-row>
+      </div>
+    </div>
 
     <TaskDialog
       v-model="dialogVisible"
@@ -71,8 +70,7 @@ const onSubmit = () => {
     id: Date.now(),
     statusName: formInline.status,
   });
-
-  formInline.status =""
+  formInline.status = "";
 };
 
 const openModal = (status) => {
@@ -91,7 +89,7 @@ const tasks = ref([
     description: "description 1",
     date: "07-08-2026",
     priority: "Low",
-    status: "In-progress",
+    statusId: 1,
   },
   {
     id: 2,
@@ -99,7 +97,7 @@ const tasks = ref([
     description: "description 2",
     date: "07-08-2026",
     priority: "Urgent",
-    status: "Done",
+    statusId: 2,
   },
   {
     id: 3,
@@ -107,7 +105,7 @@ const tasks = ref([
     description: "description 3",
     date: "07-08-2026",
     priority: "Medium",
-    status: "Not-started",
+    statusId: 3,
   },
   {
     id: 4,
@@ -115,7 +113,7 @@ const tasks = ref([
     description: "description 4",
     date: "07-08-2026",
     priority: "Low",
-    status: "In-progress",
+    statusId: 1,
   },
 ]);
 
@@ -175,5 +173,32 @@ const createTask = (newTask) => {
 
 .status-form :deep(.el-input__inner) {
   color: #ffffff;
+}
+
+.status-container {
+  display: flex;
+  gap: 20px;              
+  overflow-x: auto;        
+  padding-bottom: 16px;    
+  align-items: flex-start; 
+  width: 100%;
+}
+
+.container-wrapper {
+  min-width: 360px;        
+}
+
+.status-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+
+.status-container::-webkit-scrollbar-thumb {
+  background: #333333;
+  border-radius: 4px;
+}
+
+.status-container::-webkit-scrollbar-thumb:hover {
+  background: #444444;
 }
 </style>
