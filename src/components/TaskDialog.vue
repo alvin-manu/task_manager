@@ -2,7 +2,7 @@
   <div>
     <el-dialog
       v-model="model"
-      title="Create New Task"
+      :title="isEditMode ? 'Edit Task' : 'Create New Task'"
       width="500"
       :before-close="handleClose"
     >
@@ -14,10 +14,7 @@
         class="task-form"
       >
         <el-form-item label="Task Name" prop="taskName">
-          <el-input
-            v-model="form.taskName"
-            placeholder="e.g. Learn Vue"
-          />
+          <el-input v-model="form.taskName" placeholder="e.g. Learn Vue" />
         </el-form-item>
 
         <el-form-item label="Description" prop="description">
@@ -69,12 +66,14 @@
   </div>
 </template>
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { ElMessageBox } from "element-plus";
 
 const model = defineModel();
 const emit = defineEmits(["save"]);
-const props = defineProps(["defaultStatus"]);
+const props = defineProps(["defaultStatus", "taskToEdit"]);
+
+const isEditMode = computed(() => !!props.taskToEdit);
 
 const formRef = ref(null);
 
@@ -99,8 +98,13 @@ const rules = reactive({
 });
 
 const resetForm = () => {
+  form.taskName = "";
+  form.description = "";
+  form.date = "";
+  form.priority = "Medium";
+
   if (formRef.value) {
-    formRef.value.resetFields();
+    formRef.value.clearValidate();
   }
 };
 const closeModal = () => {
@@ -132,6 +136,23 @@ const handleClose = (done) => {
       // catch error
     });
 };
+
+watch(
+  () => props.taskToEdit,
+  (newTask) => {
+    if (newTask) {
+      console.log(newTask);
+      form.taskName = newTask.taskName || "";
+      form.description = newTask.description || "";
+      form.date = newTask.date || "";
+      form.priority = newTask.priority || "Medium";
+    } else {
+      resetForm();
+    }
+  },
+  { immediate: true },
+);
+
 </script>
 
 <style scoped>
@@ -144,7 +165,6 @@ const handleClose = (done) => {
   color: #ffffff !important;
 }
 
-
 :deep(.el-dialog__title) {
   color: #ffffff !important;
   font-size: 1.1rem;
@@ -156,15 +176,14 @@ const handleClose = (done) => {
 
 :deep(.el-input__wrapper),
 :deep(.el-textarea__inner),
-:deep(.el-select__wrapper){
+:deep(.el-select__wrapper) {
   background-color: #181818 !important;
   border: 1px solid #333333 !important;
   box-shadow: none !important;
   color: #ffffff !important;
 }
-:deep(.el-select__placeholder){
+:deep(.el-select__placeholder) {
   color: #ffffff;
-
 }
 
 :deep(.el-input__wrapper.is-focus),
@@ -177,5 +196,4 @@ const handleClose = (done) => {
   justify-content: flex-end;
   gap: 10px;
 }
-
 </style>

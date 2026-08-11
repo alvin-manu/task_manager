@@ -12,10 +12,10 @@
           {{ taskItem.date }}
         </el-tag>
         <div class="footer-right">
-          <el-icon
-            class="delete-icon"
-            @click="confirmDelete"
-          >
+          <el-icon class="edit-icon" @click="editCurrentTask">
+            <EditPen />
+          </el-icon>
+          <el-icon class="delete-icon" @click="confirmDelete">
             <Delete />
           </el-icon>
 
@@ -34,10 +34,10 @@
 </template>
 
 <script setup>
-import { Delete } from "@element-plus/icons-vue";
-import { ElMessageBox, ElMessage } from 'element-plus';
+import { Delete, EditPen } from "@element-plus/icons-vue";
+import { ElMessageBox, ElMessage } from "element-plus";
 const props = defineProps(["taskItem"]);
-const emit = defineEmits(['delete']);
+const emit = defineEmits(["delete", "edit"]);
 
 const getPriorityType = (priority) => {
   switch (priority?.toLowerCase()) {
@@ -54,25 +54,29 @@ const getPriorityType = (priority) => {
 
 const confirmDelete = () => {
   ElMessageBox.confirm(
-    'Are you sure you want to delete this task?',
-    'Warning',
+    "Are you sure you want to delete this task?",
+    "Warning",
     {
-      confirmButtonText: 'Delete',
-      cancelButtonText: 'Cancel',
-      type: 'warning',
-    }
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+      type: "warning",
+    },
   )
     .then(() => {
       // Emit delete event to parent
-      emit('delete', props.taskItem.id);
+      emit("delete", props.taskItem.id);
       ElMessage({
-        type: 'success',
-        message: 'Task deleted successfully',
+        type: "success",
+        message: "Task deleted successfully",
       });
     })
     .catch(() => {
       // User cancelled deletion
     });
+};
+
+const editCurrentTask = () => {
+  emit("edit", props.taskItem);
 };
 </script>
 
@@ -117,7 +121,8 @@ const confirmDelete = () => {
   font-size: 0.875rem;
 }
 
-.card-footer, .footer-right {
+.card-footer,
+.footer-right {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -139,7 +144,8 @@ const confirmDelete = () => {
   text-transform: capitalize;
   border-radius: 6px;
 }
-.delete-icon{
+.delete-icon,
+.edit-icon {
   cursor: pointer;
 }
 </style>

@@ -10,6 +10,7 @@
       :key="item.id"
       :taskItem="item"
       @delete="handleDelete"
+      @edit="handleEdit"
     />
   </div>
 </template>
@@ -21,11 +22,14 @@ const props = defineProps(["task", "statusContainer"]);
 const emit = defineEmits(["handleOpenModal", "deleteTask"]);
 
 const dialogVisible = () => {
-  emit("handleOpenModal", props.statusContainer.id);
+  emit("handleOpenModal", { mode: "create", id: props.statusContainer.id });
 };
 
 const handleDelete = (id) => {
   emit("deleteTask", id);
+};
+const handleEdit = (taskItem) => {
+  emit("handleOpenModal", { mode: "edit", task: taskItem });
 };
 </script>
 

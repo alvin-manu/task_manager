@@ -47,6 +47,7 @@
       v-model="dialogVisible"
       @save="createTask"
       :default-status="selectedStatusForNewTask"
+      :task-to-edit="selectedTaskToEdit"
     />
   </div>
 </template>
@@ -60,6 +61,7 @@ import { reactive, ref } from "vue";
 
 const dialogVisible = ref(false);
 const selectedStatusForNewTask = ref("Not-started");
+const selectedTaskToEdit = ref(null);
 
 const formInline = reactive({
   status: "",
@@ -73,8 +75,14 @@ const onSubmit = () => {
   formInline.status = "";
 };
 
-const openModal = (status) => {
-  selectedStatusForNewTask.value = status;
+const openModal = (payload) => {
+  if (payload.mode === "edit") {
+    selectedTaskToEdit.value = payload.task;
+    selectedStatusForNewTask.value = payload.task.statusId;
+  } else {
+    selectedTaskToEdit.value = null;
+    selectedStatusForNewTask.value = payload.id;
+  }
   dialogVisible.value = true;
 };
 
@@ -123,11 +131,23 @@ const status = ref([
   { id: 3, statusName: "Done" },
 ]);
 
-const createTask = (newTask) => {
-  tasks.value.push({
-    id: Date.now(),
-    ...newTask,
-  });
+const createTask = (formData) => {
+  if (selectedTaskToEdit.value) {
+    const index = tasks.value.findIndex(
+      (t) => t.id === selectedTaskToEdit.value.id,
+    );
+    if (index !== -1) {
+      tasks.value[index] = {
+        ...tasks.value[index],
+        ...formData,
+      };
+    }
+  } else {
+    tasks.value.push({
+      id: Date.now(),
+      ...formData,
+    });
+  }
 };
 </script>
 
@@ -177,21 +197,20 @@ const createTask = (newTask) => {
 
 .status-container {
   display: flex;
-  gap: 20px;              
-  overflow-x: auto;        
-  padding-bottom: 16px;    
-  align-items: flex-start; 
+  gap: 20px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  align-items: flex-start;
   width: 100%;
 }
 
 .container-wrapper {
-  min-width: 360px;        
+  min-width: 360px;
 }
 
 .status-container::-webkit-scrollbar {
   height: 8px;
 }
-
 
 .status-container::-webkit-scrollbar-thumb {
   background: #333333;
