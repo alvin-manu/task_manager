@@ -2,7 +2,7 @@
   <div>
     <el-dialog
       v-model="model"
-      title="Create New Task"
+      :title="isEditMode ? 'Edit Task' : 'Create New Task'"
       width="500"
       :before-close="handleClose"
     >
@@ -14,10 +14,7 @@
         class="task-form"
       >
         <el-form-item label="Task Name" prop="taskName">
-          <el-input
-            v-model="form.taskName"
-            placeholder="e.g. Design Wireframes"
-          />
+          <el-input v-model="form.taskName" placeholder="e.g. Learn Vue" />
         </el-form-item>
 
         <el-form-item label="Description" prop="description">
@@ -36,8 +33,8 @@
                 v-model="form.date"
                 type="date"
                 placeholder="Select date"
-                format="YYYY-MM-DD"
-                value-format="YYYY-MM-DD"
+                format="DD-MM-YYYY"
+                value-format="DD-MM-YYYY"
                 style="width: 100%"
               />
             </el-form-item>
@@ -57,11 +54,29 @@
             </el-form-item>
           </el-col>
         </el-row>
+
+        <el-form-item
+          label="Current Status"
+          v-if="isEditMode"
+        >
+          <el-select
+            v-model="form.statusId"
+            placeholder="Select"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="status in statusToSelect"
+              :key="status.id"
+              :label="status.statusName"
+              :value="status.id"
+            />
+          </el-select>
+        </el-form-item>
       </el-form>
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="model = false">Cancel</el-button>
+          <el-button @click="closeModal">Cancel</el-button>
           <el-button type="primary" @click="submitForm">Save Task</el-button>
         </div>
       </template>
@@ -69,12 +84,14 @@
   </div>
 </template>
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { ElMessageBox } from "element-plus";
 
 const model = defineModel();
 const emit = defineEmits(["save"]);
-const props = defineProps(["defaultStatus"]);
+const props = defineProps(["defaultStatus", "taskToEdit", "statusToSelect"]);
+
+const isEditMode = computed(() => !!props.taskToEdit);
 
 const formRef = ref(null);
 
@@ -83,6 +100,7 @@ const form = reactive({
   description: "",
   date: "",
   priority: "Medium",
+  statusId: "",
 });
 
 const rules = reactive({
@@ -99,8 +117,14 @@ const rules = reactive({
 });
 
 const resetForm = () => {
+  form.taskName = "";
+  form.description = "";
+  form.date = "";
+  form.priority = "Medium";
+  form.statusId = "";
+
   if (formRef.value) {
-    formRef.value.resetFields();
+    formRef.value.clearValidate();
   }
 };
 const closeModal = () => {
@@ -115,7 +139,6 @@ const submitForm = async () => {
     if (valid) {
       emit("save", {
         ...form,
-        status: props.defaultStatus,
       });
       closeModal();
     }
@@ -132,6 +155,23 @@ const handleClose = (done) => {
       // catch error
     });
 };
+
+watch(
+  () => [props.taskToEdit, props.defaultStatus],
+  ([newTask, newDefaultStatus]) => {
+    if (newTask) {
+      form.taskName = newTask.taskName || "";
+      form.description = newTask.description || "";
+      form.date = newTask.date || "";
+      form.priority = newTask.priority || "Medium";
+      form.statusId = newTask.statusId;
+    } else {
+      resetForm();
+      form.statusId = newDefaultStatus || "";
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped>
@@ -140,6 +180,9 @@ const handleClose = (done) => {
   border: 1px solid #333333;
   border-radius: 10px;
 }
+:deep(.el-input__inner) {
+  color: #ffffff !important;
+}
 
 :deep(.el-dialog__title) {
   color: #ffffff !important;
@@ -147,20 +190,19 @@ const handleClose = (done) => {
 }
 
 :deep(.el-form-item__label) {
-  color: #a0a0a0 !important;
+  color: #fcfcfc !important;
 }
 
 :deep(.el-input__wrapper),
 :deep(.el-textarea__inner),
-:deep(.el-select__wrapper){
+:deep(.el-select__wrapper) {
   background-color: #181818 !important;
   border: 1px solid #333333 !important;
   box-shadow: none !important;
   color: #ffffff !important;
 }
-:deep(.el-select__placeholder){
-  color: #a8abb2;
-
+:deep(.el-select__placeholder) {
+  color: #ffffff;
 }
 
 :deep(.el-input__wrapper.is-focus),
@@ -173,5 +215,4 @@ const handleClose = (done) => {
   justify-content: flex-end;
   gap: 10px;
 }
-
 </style>
