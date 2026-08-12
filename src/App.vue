@@ -39,6 +39,8 @@
           :statusContainer="container"
           @handleOpenModal="openModal"
           @deleteTask="removeTask"
+          @deleteContainer="handleDeleteContainer"
+          @editContainer="openRenameModal"
         />
       </div>
     </div>
@@ -48,8 +50,35 @@
       @save="createTask"
       :default-status="selectedStatusForNewTask"
       :task-to-edit="selectedTaskToEdit"
-      :status-to-select='status'
+      :status-to-select="status"
     />
+
+    <el-dialog
+      v-model="renameDialogVisible"
+      title="Edit Container Name"
+      width="400px"
+    >
+      <el-form @submit.prevent="saveContainerName">
+        <el-form-item>
+          <el-input
+            v-model="editingContainerName"
+            placeholder="e.g. In Progress"
+            ref="renameInputRef"
+          />
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <el-button @click="renameDialogVisible = false">Cancel</el-button>
+        <el-button
+          type="primary"
+          :disabled="!editingContainerName.trim()"
+          @click="saveContainerName"
+        >
+          Save
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -67,30 +96,6 @@ const selectedTaskToEdit = ref(null);
 const formInline = reactive({
   status: "",
 });
-
-const onSubmit = () => {
-  status.value.push({
-    id: Date.now(),
-    statusName: formInline.status,
-  });
-  formInline.status = "";
-};
-
-const openModal = (payload) => {
-  if (payload.mode === "edit") {
-    selectedTaskToEdit.value = payload.task;
-    selectedStatusForNewTask.value = payload.task.statusId;
-  } else {
-    selectedTaskToEdit.value = null;
-    selectedStatusForNewTask.value = payload.id;
-  }
-  dialogVisible.value = true;
-};
-
-const removeTask = (taskId) => {
-  tasks.value = tasks.value.filter((task) => task.id !== taskId);
-};
-
 const tasks = ref([
   {
     id: 1,
@@ -132,6 +137,29 @@ const status = ref([
   { id: 3, statusName: "Done" },
 ]);
 
+const onSubmit = () => {
+  status.value.push({
+    id: Date.now(),
+    statusName: formInline.status,
+  });
+  formInline.status = "";
+};
+
+const openModal = (payload) => {
+  if (payload.mode === "edit") {
+    selectedTaskToEdit.value = payload.task;
+    selectedStatusForNewTask.value = payload.task.statusId;
+  } else {
+    selectedTaskToEdit.value = null;
+    selectedStatusForNewTask.value = payload.id;
+  }
+  dialogVisible.value = true;
+};
+
+const removeTask = (taskId) => {
+  tasks.value = tasks.value.filter((task) => task.id !== taskId);
+};
+
 const createTask = (formData) => {
   if (selectedTaskToEdit.value) {
     const index = tasks.value.findIndex(
@@ -144,12 +172,39 @@ const createTask = (formData) => {
       };
     }
   } else {
-    console.log(formData)
+    console.log(formData);
     tasks.value.push({
       id: Date.now(),
       ...formData,
     });
   }
+};
+
+const handleDeleteContainer = (containerid) => {
+  tasks.value = tasks.value.filter((task) => task.statusId !== containerid);
+  status.value = status.value.filter((item) => item.id !== containerid);
+};
+
+const renameDialogVisible = ref(false);
+const editingContainerId = ref(null);
+const editingContainerName = ref('');
+
+const openRenameModal = (container) => {
+  editingContainerId.value = container.id;
+  editingContainerName.value = container.statusName;
+  renameDialogVisible.value = true;
+};
+
+const saveContainerName = () => {
+  const trimmed = editingContainerName.value.trim();
+  if (!trimmed) return;
+
+  const target = status.value.find((c) => c.id === editingContainerId.value);
+  if (target) {
+    target.statusName = trimmed;
+  }
+
+  renameDialogVisible.value = false;
 };
 </script>
 
@@ -222,4 +277,5 @@ const createTask = (formData) => {
 .status-container::-webkit-scrollbar-thumb:hover {
   background: #444444;
 }
+
 </style>
