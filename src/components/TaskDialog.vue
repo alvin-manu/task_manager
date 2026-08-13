@@ -55,10 +55,7 @@
           </el-col>
         </el-row>
 
-        <el-form-item
-          label="Current Status"
-          v-if="isEditMode"
-        >
+        <el-form-item label="Current Status" prop="statusId">
           <el-select
             v-model="form.statusId"
             placeholder="Select"
@@ -81,6 +78,7 @@
         </div>
       </template>
     </el-dialog>
+    
   </div>
 </template>
 <script setup>
@@ -114,6 +112,9 @@ const rules = reactive({
   priority: [
     { required: true, message: "Please select priority", trigger: "change" },
   ],
+  statusId: [
+    { required: true, message: "Please select status", trigger: "blur" },
+  ],
 });
 
 const resetForm = () => {
@@ -137,6 +138,7 @@ const submitForm = async () => {
 
   await formRef.value.validate((valid) => {
     if (valid) {
+      console.log("Current form data:", form);
       emit("save", {
         ...form,
       });

@@ -26,6 +26,10 @@
           </el-button>
         </el-form-item>
       </el-form>
+
+      <el-button type="primary" :icon="Plus" @click="openModal({ mode: 'create'})">
+        Add Task
+      </el-button>
     </div>
 
     <div class="status-container">
@@ -187,7 +191,7 @@ const handleDeleteContainer = (containerid) => {
 
 const renameDialogVisible = ref(false);
 const editingContainerId = ref(null);
-const editingContainerName = ref('');
+const editingContainerName = ref("");
 
 const openRenameModal = (container) => {
   editingContainerId.value = container.id;
@@ -210,6 +214,8 @@ const saveContainerName = () => {
 
 <style scoped>
 .status-creator-bar {
+  display: flex;
+  gap: 20px;
   background-color: #222222;
   border: 1px solid #333333;
   border-radius: 10px;
@@ -277,5 +283,6 @@ const saveContainerName = () => {
 .status-container::-webkit-scrollbar-thumb:hover {
   background: #444444;
 }
+
 
 </style>
