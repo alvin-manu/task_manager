@@ -90,56 +90,62 @@
 import TaskColumnVue from "./components/TaskColumn.vue";
 import TaskDialog from "./components/TaskDialog.vue";
 import { Plus } from "@element-plus/icons-vue";
+import { useStore } from 'vuex';
 
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 
 const dialogVisible = ref(false);
 const selectedStatusForNewTask = ref(1);
 const selectedTaskToEdit = ref(null);
 
+const store = useStore();
+
+const status = computed(() => store.state.statuses);
+const tasks = computed(() => store.state.task);
+
 const formInline = reactive({
   status: "",
 });
-const tasks = ref([
-  {
-    id: 1,
-    taskName: "Task 1",
-    description: "description 1",
-    date: "07-08-2026",
-    priority: "Low",
-    statusId: 1,
-  },
-  {
-    id: 2,
-    taskName: "Task 2",
-    description: "description 2",
-    date: "07-08-2026",
-    priority: "Urgent",
-    statusId: 2,
-  },
-  {
-    id: 3,
-    taskName: "Task 3",
-    description: "description 3",
-    date: "07-08-2026",
-    priority: "Medium",
-    statusId: 3,
-  },
-  {
-    id: 4,
-    taskName: "Task 4",
-    description: "description 4",
-    date: "07-08-2026",
-    priority: "Low",
-    statusId: 1,
-  },
-]);
+// const tasks = ref([
+//   {
+//     id: 1,
+//     taskName: "Task 1",
+//     description: "description 1",
+//     date: "07-08-2026",
+//     priority: "Low",
+//     statusId: 1,
+//   },
+//   {
+//     id: 2,
+//     taskName: "Task 2",
+//     description: "description 2",
+//     date: "07-08-2026",
+//     priority: "Urgent",
+//     statusId: 2,
+//   },
+//   {
+//     id: 3,
+//     taskName: "Task 3",
+//     description: "description 3",
+//     date: "07-08-2026",
+//     priority: "Medium",
+//     statusId: 3,
+//   },
+//   {
+//     id: 4,
+//     taskName: "Task 4",
+//     description: "description 4",
+//     date: "07-08-2026",
+//     priority: "Low",
+//     statusId: 1,
+//   },
+// ]);
 
-const status = ref([
-  { id: 1, statusName: "Not-Started" },
-  { id: 2, statusName: "In-progress" },
-  { id: 3, statusName: "Done" },
-]);
+// const status = ref([
+//   { id: 1, statusName: "Not-Started" },
+//   { id: 2, statusName: "In-progress" },
+//   { id: 3, statusName: "Done" },
+// ]);
 
 const onSubmit = () => {
   status.value.push({
