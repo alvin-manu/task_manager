@@ -62,10 +62,10 @@
             style="width: 100%"
           >
             <el-option
-              v-for="status in statusToSelect"
-              :key="status.id"
-              :label="status.statusName"
-              :value="status.id"
+              v-for="statusToSelect in status"
+              :key="statusToSelect.id"
+              :label="statusToSelect.statusName"
+              :value="statusToSelect.id"
             />
           </el-select>
         </el-form-item>
@@ -84,10 +84,14 @@
 <script setup>
 import { computed, reactive, ref, watch } from "vue";
 import { ElMessageBox } from "element-plus";
+import { useStore } from "vuex";
 
 const model = defineModel();
 const emit = defineEmits(["save"]);
-const props = defineProps(["defaultStatus", "taskToEdit", "statusToSelect"]);
+const props = defineProps(["defaultStatus", "taskToEdit"]);
+const store = useStore();
+
+const status = computed(() => store.state.statuses);
 
 const isEditMode = computed(() => !!props.taskToEdit);
 

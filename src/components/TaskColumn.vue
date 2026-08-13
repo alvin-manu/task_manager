@@ -21,7 +21,6 @@
       v-for="item in task"
       :key="item.id"
       :taskItem="item"
-      @delete="handleDelete"
       @edit="handleEdit"
     />
   </div>
@@ -31,17 +30,22 @@
 import TaskCardVue from "./TaskCard.vue";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { Edit, Delete } from "@element-plus/icons-vue";
+import { useStore } from "vuex";
 
 const props = defineProps(["task", "statusContainer"]);
-const emit = defineEmits(["handleOpenModal", "deleteTask", "deleteContainer"]);
+const emit = defineEmits(["handleOpenModal",]);
+
+const store = useStore();
+
+const deleteContainer = () => {
+  store.commit('DELETE_STATUS', props.statusContainer.id);
+};
+
 
 const dialogVisible = () => {
   emit("handleOpenModal", { mode: "create", id: props.statusContainer.id });
 };
 
-const handleDelete = (id) => {
-  emit("deleteTask", id);
-};
 const handleEdit = (taskItem) => {
   emit("handleOpenModal", { mode: "edit", task: taskItem });
 };
@@ -57,7 +61,7 @@ const confirmDeleteContainer= ()=>{
     },
   )
     .then(() => {
-      emit("deleteContainer", props.statusContainer.id);
+      deleteContainer()
       ElMessage({
         type: "success",
         message: "Container deleted successfully",

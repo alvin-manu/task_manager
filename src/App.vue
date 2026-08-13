@@ -27,7 +27,11 @@
         </el-form-item>
       </el-form>
 
-      <el-button type="primary" :icon="Plus" @click="openModal({ mode: 'create'})">
+      <el-button
+        type="primary"
+        :icon="Plus"
+        @click="openModal({ mode: 'create' })"
+      >
         Add Task
       </el-button>
     </div>
@@ -42,8 +46,6 @@
           :task="tasks.filter((t) => t.statusId === container.id)"
           :statusContainer="container"
           @handleOpenModal="openModal"
-          @deleteTask="removeTask"
-          @deleteContainer="handleDeleteContainer"
           @editContainer="openRenameModal"
         />
       </div>
@@ -54,7 +56,6 @@
       @save="createTask"
       :default-status="selectedStatusForNewTask"
       :task-to-edit="selectedTaskToEdit"
-      :status-to-select="status"
     />
 
     <el-dialog
@@ -90,7 +91,7 @@
 import TaskColumnVue from "./components/TaskColumn.vue";
 import TaskDialog from "./components/TaskDialog.vue";
 import { Plus } from "@element-plus/icons-vue";
-import { useStore } from 'vuex';
+import { useStore } from "vuex";
 
 import { computed, reactive, ref } from "vue";
 
@@ -106,52 +107,9 @@ const tasks = computed(() => store.state.task);
 const formInline = reactive({
   status: "",
 });
-// const tasks = ref([
-//   {
-//     id: 1,
-//     taskName: "Task 1",
-//     description: "description 1",
-//     date: "07-08-2026",
-//     priority: "Low",
-//     statusId: 1,
-//   },
-//   {
-//     id: 2,
-//     taskName: "Task 2",
-//     description: "description 2",
-//     date: "07-08-2026",
-//     priority: "Urgent",
-//     statusId: 2,
-//   },
-//   {
-//     id: 3,
-//     taskName: "Task 3",
-//     description: "description 3",
-//     date: "07-08-2026",
-//     priority: "Medium",
-//     statusId: 3,
-//   },
-//   {
-//     id: 4,
-//     taskName: "Task 4",
-//     description: "description 4",
-//     date: "07-08-2026",
-//     priority: "Low",
-//     statusId: 1,
-//   },
-// ]);
-
-// const status = ref([
-//   { id: 1, statusName: "Not-Started" },
-//   { id: 2, statusName: "In-progress" },
-//   { id: 3, statusName: "Done" },
-// ]);
 
 const onSubmit = () => {
-  status.value.push({
-    id: Date.now(),
-    statusName: formInline.status,
-  });
+  store.commit("ADD_STATUS", formInline.status);
   formInline.status = "";
 };
 
@@ -190,11 +148,6 @@ const createTask = (formData) => {
   }
 };
 
-const handleDeleteContainer = (containerid) => {
-  tasks.value = tasks.value.filter((task) => task.statusId !== containerid);
-  status.value = status.value.filter((item) => item.id !== containerid);
-};
-
 const renameDialogVisible = ref(false);
 const editingContainerId = ref(null);
 const editingContainerName = ref("");
@@ -208,11 +161,10 @@ const openRenameModal = (container) => {
 const saveContainerName = () => {
   const trimmed = editingContainerName.value.trim();
   if (!trimmed) return;
-
-  const target = status.value.find((c) => c.id === editingContainerId.value);
-  if (target) {
-    target.statusName = trimmed;
-  }
+  store.commit("RENAME_STATUS", {
+    id: editingContainerId.value,
+    newName: trimmed,
+  });
 
   renameDialogVisible.value = false;
 };
@@ -289,6 +241,4 @@ const saveContainerName = () => {
 .status-container::-webkit-scrollbar-thumb:hover {
   background: #444444;
 }
-
-
 </style>

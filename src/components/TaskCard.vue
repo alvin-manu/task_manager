@@ -36,8 +36,16 @@
 <script setup>
 import { Delete, EditPen } from "@element-plus/icons-vue";
 import { ElMessageBox, ElMessage } from "element-plus";
+import { useStore } from "vuex";
+
 const props = defineProps(["taskItem"]);
-const emit = defineEmits(["delete", "edit"]);
+const emit = defineEmits(["edit"]);
+
+const store = useStore();
+
+const deleteTask = (taskId) => {
+  store.commit("DELETE_TASK", taskId);
+};
 
 const getPriorityType = (priority) => {
   switch (priority?.toLowerCase()) {
@@ -63,8 +71,7 @@ const confirmDelete = () => {
     },
   )
     .then(() => {
-      // Emit delete event to parent
-      emit("delete", props.taskItem.id);
+      deleteTask(props.taskItem.id);
       ElMessage({
         type: "success",
         message: "Task deleted successfully",

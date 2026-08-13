@@ -46,8 +46,25 @@ export const store = createStore({
         }
     },
     mutations: {
-        increment(state) {
-            state.count++
-        }
-    }
+        ADD_STATUS(state, statusName) {
+            state.statuses.push({
+                id: Date.now(),
+                statusName,
+            });
+        },
+        RENAME_STATUS(state, { id, newName }) {
+            const target = state.statuses.find((c) => c.id === id);
+            if (target) {
+                target.statusName = newName;
+            }
+        },
+        DELETE_STATUS(state, containerId) {
+            state.task = state.task.filter((task) => task.statusId !== containerId);
+            state.statuses = state.statuses.filter((item) => item.id !== containerId);
+        },
+
+        DELETE_TASK(state, taskId) {
+            state.task = state.task.filter((task) => task.id !== taskId);
+        },
+    },
 })
