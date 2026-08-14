@@ -13,7 +13,7 @@
       </div>
     </div>
 
-    <el-button type="primary" class="add-btn" @click="dialogVisible"
+    <el-button type="primary" class="add-btn" @click="handleCreateTask"
       >Add Task</el-button
     >
 
@@ -33,7 +33,7 @@ import { Edit, Delete } from "@element-plus/icons-vue";
 import { useStore } from "vuex";
 
 const props = defineProps(["task", "statusContainer"]);
-const emit = defineEmits(["handleOpenModal",]);
+const emit = defineEmits(["handleOpenModal"]);
 
 const store = useStore();
 
@@ -42,7 +42,7 @@ const deleteContainer = () => {
 };
 
 
-const dialogVisible = () => {
+const handleCreateTask = () => {
   emit("handleOpenModal", { mode: "create", id: props.statusContainer.id });
 };
 

@@ -62,9 +62,30 @@ export const store = createStore({
             state.task = state.task.filter((task) => task.statusId !== containerId);
             state.statuses = state.statuses.filter((item) => item.id !== containerId);
         },
-
+        
+        ADD_TASK(state, taskData) {
+            state.task.push({
+                id: Date.now(),
+                ...taskData,
+            });
+        },
+        UPDATE_TASK(state, updatedTask) {
+            const index = state.task.findIndex((t) => t.id === updatedTask.id);
+            if (index !== -1) {
+                state.task[index] = { ...state.task[index], ...updatedTask };
+            }
+        },
         DELETE_TASK(state, taskId) {
             state.task = state.task.filter((task) => task.id !== taskId);
         },
     },
+    actions: {
+        saveTask({ commit }, { taskData, editTaskId }) {
+            if (editTaskId) {
+                commit('UPDATE_TASK', { id: editTaskId, ...taskData });
+            } else {
+                commit('ADD_TASK', taskData);
+            }
+        },
+    }
 })

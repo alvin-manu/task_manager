@@ -53,7 +53,6 @@
 
     <TaskDialog
       v-model="dialogVisible"
-      @save="createTask"
       :default-status="selectedStatusForNewTask"
       :task-to-edit="selectedTaskToEdit"
     />
@@ -122,30 +121,6 @@ const openModal = (payload) => {
     selectedStatusForNewTask.value = payload.id;
   }
   dialogVisible.value = true;
-};
-
-const removeTask = (taskId) => {
-  tasks.value = tasks.value.filter((task) => task.id !== taskId);
-};
-
-const createTask = (formData) => {
-  if (selectedTaskToEdit.value) {
-    const index = tasks.value.findIndex(
-      (t) => t.id === selectedTaskToEdit.value.id,
-    );
-    if (index !== -1) {
-      tasks.value[index] = {
-        ...tasks.value[index],
-        ...formData,
-      };
-    }
-  } else {
-    console.log(formData);
-    tasks.value.push({
-      id: Date.now(),
-      ...formData,
-    });
-  }
 };
 
 const renameDialogVisible = ref(false);

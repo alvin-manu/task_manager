@@ -87,7 +87,6 @@ import { ElMessageBox } from "element-plus";
 import { useStore } from "vuex";
 
 const model = defineModel();
-const emit = defineEmits(["save"]);
 const props = defineProps(["defaultStatus", "taskToEdit"]);
 const store = useStore();
 
@@ -117,7 +116,7 @@ const rules = reactive({
     { required: true, message: "Please select priority", trigger: "change" },
   ],
   statusId: [
-    { required: true, message: "Please select status", trigger: "blur" },
+    { required: true, message: "Please select status", trigger: "change" },
   ],
 });
 
@@ -142,9 +141,9 @@ const submitForm = async () => {
 
   await formRef.value.validate((valid) => {
     if (valid) {
-      console.log("Current form data:", form);
-      emit("save", {
-        ...form,
+      store.dispatch("saveTask", {
+        taskData: { ...form },
+        editTaskId: props.taskToEdit ? props.taskToEdit.id : null,
       });
       closeModal();
     }
